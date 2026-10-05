@@ -60,7 +60,7 @@ class KemiAppUpdateRepositoryTest {
     }
 
     @Test
-    fun `check should parse a valid update`() = runTest {
+    fun `check should accept a restarted display version with a higher version code`() = runTest {
         server.enqueue(
             MockResponse().setBody(
                 """
@@ -70,7 +70,7 @@ class KemiAppUpdateRepositoryTest {
                   "data": {
                     "has_update": true,
                     "package_name": "com.fsck.k9",
-                    "version_name": "20.2",
+                    "version_name": "1.0.0",
                     "version_code": 39041,
                     "apk_url": "https://download.example/kemi-mail.apk",
                     "apk_sha256": "${"a".repeat(64)}",
@@ -88,7 +88,7 @@ class KemiAppUpdateRepositoryTest {
         val result = requireNotNull(testSubject.checkForUpdate(PACKAGE_NAME, LOCAL_VERSION_CODE))
 
         assertThat(result.packageName).isEqualTo(PACKAGE_NAME)
-        assertThat(result.versionName).isEqualTo("20.2")
+        assertThat(result.versionName).isEqualTo("1.0.0")
         assertThat(result.versionCode).isEqualTo(39041L)
         assertThat(result.apkUrl).isEqualTo("https://download.example/kemi-mail.apk")
         assertThat(result.apkSha256).isEqualTo("a".repeat(64))

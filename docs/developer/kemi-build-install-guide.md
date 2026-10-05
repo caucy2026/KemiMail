@@ -81,14 +81,15 @@ git rev-parse HEAD
 KEMI 版本号定义在 `app-k9mail/build.gradle.kts`：
 
 ```kotlin
-val kemiVersionCode = 39040
-val kemiVersionName = "20.1"
+val kemiVersionCode = 39041
+val kemiVersionName = "1.0.0"
 ```
 
 其中：
 
 - `kemiVersionCode` 是 Android 用于判断升级顺序的整数；
 - `kemiVersionName` 是界面展示的版本名；
+- KEMI 自有显示版本从 `1.0.0` 开始采用三段式，内部版本码继续递增，不随显示版本重置；
 - 正式升级包的 `versionCode` 必须严格高于平板已安装版本；
 - 正式发布的新版本号必须写入源码并提交，确保以后可以从 Git 重建；
 - 不得使用 `adb install -d` 强制降级正式邮箱应用，以免数据库或账号数据不兼容。

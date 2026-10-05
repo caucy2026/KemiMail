@@ -22,6 +22,12 @@ class KemiUpdateClientTest {
         val result = testSubject.parse(response(),10400)!!
         assertThat(result.code).isEqualTo(10401); assertThat(result.size).isEqualTo(bytes.size.toLong())
     }
+    @Test fun `accepts restarted display version with a higher version code`() {
+        val testSubject = KemiUpdateClient()
+        val json = response(10403).replace("10400", "10402").replace("1.4.1", "1.0.0")
+        val result = testSubject.parse(json,10402)!!
+        assertThat(result.name).isEqualTo("1.0.0"); assertThat(result.code).isEqualTo(10403)
+    }
     @Test fun `same version is not an upgrade`() {
         assertFailsWith<UpdateFailure> { KemiUpdateClient().parse(response(10400),10400) }
     }

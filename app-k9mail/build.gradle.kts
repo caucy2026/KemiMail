@@ -14,8 +14,8 @@ plugins {
 }
 
 val testCoverageEnabled = hasProperty("testCoverageEnabled")
-val kemiVersionCode = 39040
-val kemiVersionName = "20.1"
+val kemiVersionCode = 39041
+val kemiVersionName = "1.0.0"
 
 android {
     namespace = "com.fsck.k9"

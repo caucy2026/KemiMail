@@ -2,6 +2,10 @@
 
 普通单屏 Windows 邮箱客户端，与 Android 共同位于 `dev` 分支。使用 Kotlin、Compose Desktop、Koin 与协程 StateFlow，桌面设计组件复用仓库既有 K-9 主题颜色。Windows 专属入口在本目录单独构建，不加载 Android Gradle 插件，也不改动 Android 模块。共同远端与双平台构建见 [统一开发指南](../docs/developer/kemi-unified-development.md)。
 
+开发源码现已采用 KEMI 自有三段式显示版本 **1.0.0 / 10403**。
+Windows 内部安装器版本独立为 **1.4.3**，保持比旧版更高；升级标识和账号数据目录不变。
+后续显示版本、整数版本码和内部安装器版本均按 [版本编号](../docs/developer/kemi-unified-development.md#kemi-版本编号) 维护。
+
 ## Windows 自升级
 
 当前正式版 **1.4.2 / 10402**，KEMI 后台应用 ID **64**，Windows x64，已设置仅自升级不展示、非强制更新。下载大小为 68,502,016 字节，SHA-256 为 `0f692b9053681c51b2a1f33045badf39b6c112bcee8303e6e6e33df83d7db0c1`。安装包源码提交为 `c2e475639c1368827fd7c359f342414f2f68b7a5`。
@@ -62,11 +66,14 @@ jpackage 升级 UUID 固定为 `a61e8dc4-bfa7-3458-89f8-669238465324`，与 JDK 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-24'
 .\gradlew.bat -p desktop-windows :app:test :app:createDistributable --console=plain
-# 如已安装 WiX，可额外生成安装 EXE：
-.\gradlew.bat -p desktop-windows :app:packageExe --console=plain
+# 生成按对外版本命名的安装 EXE：
+.\gradlew.bat -p desktop-windows :app:kemiWindowsExe --console=plain
 ```
 
-应用目录为 `desktop-windows/app/build/compose/binaries/1.4.2/main/app/KEMI邮箱`，直接运行其中的 `KEMI邮箱.exe`。整个目录包含运行环境，不能只复制 EXE。没有 Java 的电脑也可以运行完整应用目录。安装包和应用目录目前均未进行 Authenticode 签名。
+应用目录为 `desktop-windows/app/build/compose/binaries/1.0.0/main/app/KEMI邮箱`，直接运行其中的 `KEMI邮箱.exe`。整个目录包含运行环境，不能只复制 EXE。没有 Java 的电脑也可以运行完整应用目录。安装包和应用目录目前均未进行 Authenticode 签名。
+
+交付安装器为 `desktop-windows/app/build/outputs/kemi/windows/1.0.0/KEMI邮箱-1.0.0.exe`，
+发布脚本进一步复制为 `dist/1.0.0/KEMI邮箱-1.0.0-Setup.exe`，并在 `release.json` 记录内部安装器版本。
 
 `--self-test <temporary-directory>` 是显式无网络诊断入口，使用合成账号验证 Windows DPAPI、草稿、MIME 和打包运行环境，不读取用户真实数据。
 

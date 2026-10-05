@@ -1,8 +1,10 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.util.Properties
+import org.gradle.api.tasks.Sync
 plugins { kotlin("jvm"); id("org.jetbrains.compose"); id("org.jetbrains.kotlin.plugin.compose") }
 val releaseProperties = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
 val releaseVersion = releaseProperties.getProperty("versionName")
+val installerVersion = releaseProperties.getProperty("installerVersion") ?: error("installerVersion is required for Windows upgrade compatibility.")
 tasks.processResources { from(rootProject.file("version.properties")) }
 java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21) } }
@@ -34,9 +36,19 @@ compose.desktop {
             vendor = "KEMI"
             licenseFile.set(rootProject.file("../LICENSE"))
             modules("java.naming", "java.security.jgss", "java.sql", "jdk.crypto.ec", "jdk.unsupported", "jdk.charsets")
-            windows { upgradeUuid = "a61e8dc4-bfa7-3458-89f8-669238465324"; iconFile.set(project.file("resources/kemi-mail.ico")); menuGroup = "KEMI邮箱"; shortcut = true; dirChooser = true; perUserInstall = true }
+            windows { exePackageVersion = installerVersion; upgradeUuid = "a61e8dc4-bfa7-3458-89f8-669238465324"; iconFile.set(project.file("resources/kemi-mail.ico")); menuGroup = "KEMI邮箱"; shortcut = true; dirChooser = true; perUserInstall = true }
         }
     }
+}
+
+tasks.register<Sync>("kemiWindowsExe") {
+    group = "build"
+    description = "Copies the Windows installer using the public application version."
+    dependsOn("packageExe")
+    val nativeInstaller = layout.buildDirectory.file("compose/binaries/$releaseVersion/main/exe/KEMI邮箱-$installerVersion.exe")
+    from(nativeInstaller) { rename(".*\\.exe", "KEMI邮箱-$releaseVersion.exe") }
+    into(layout.buildDirectory.dir("outputs/kemi/windows/$releaseVersion"))
+    doFirst { check(nativeInstaller.get().asFile.isFile) { "Windows installer was not generated; build on Windows." } }
 }
 
 tasks.register<JavaExec>("renderPreview") {

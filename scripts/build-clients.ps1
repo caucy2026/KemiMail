@@ -81,7 +81,7 @@ try {
             throw 'Windows packaging requires a JDK with jpackage.'
         }
         Invoke-ClientBuild -JdkHome $windowsJdk -GradleArguments @(
-            '-p', 'desktop-windows', ':app:test', ':app:createDistributable', ':app:packageExe'
+            '-p', 'desktop-windows', ':app:test', ':app:createDistributable', ':app:kemiWindowsExe'
         )
     }
 } finally {

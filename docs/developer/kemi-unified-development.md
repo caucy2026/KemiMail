@@ -18,6 +18,23 @@ Mac 工作目录为 `/Volumes/Data/KemiMail`；Windows 545（当前主机名 `TD
 Android 从仓库根目录构建，Windows 使用 `-p desktop-windows`，两端沿用各自的版本、签名、数据格式和更新通道。
 Windows 工程复用根目录的 Gradle Wrapper、许可证和既有主题颜色源码。
 
+## KEMI 版本编号
+
+两个客户端的对外版本从 `1.0.0` 重新开始，采用 `主版本.次版本.修订号` 三段式。
+修复递增修订号（如 `1.0.1`），新增功能递增次版本（如 `1.1.0`），重大变化递增主版本。
+这次是 KEMI 自有版本编号重启，不删除既有功能、账号或历史发布记录。
+
+显示版本与升级顺序分开维护：Android `versionName=1.0.0`、`versionCode=39041`；
+Windows `versionName=1.0.0`、`versionCode=10403`、`installerVersion=1.4.3`。
+Android 配置位于 `app-k9mail/build.gradle.kts`，Windows 配置位于 `desktop-windows/version.properties`。
+后续两个客户端的 `versionName` 按上述三段式维护，各自整数 `versionCode` 必须继续高于已发布版本，
+不得按 `1.0.0` 重置为 `10000` 或 `1`。
+
+Windows 安装器使用独立递增的 `installerVersion`，避免被 Windows Installer 当成比旧 `1.4.2` 更低的版本。
+应用内显示 `1.0.0`；系统安装登记可能显示内部安装器版本 `1.4.3`。
+安装升级 UUID、逻辑包名、签名配置和数据目录保持不变；以后发布也须同时递增安装器版本。
+新版本仍需使用与目标设备兼容的签名才能覆盖安装，Debug APK 不能覆盖正式包。
+
 ## 源码迁移与历史边界
 
 2026-10-05 统一源码以 Mac `dev` 的 `95ec523d0e` 为 Android 基准，Windows 实现来自
@@ -47,7 +64,9 @@ Android 固定 JDK 21、SDK platform 36，生成 Debug 签名 APK，适用于日
 Windows 当前打包入口固定使用既有 JDK 24 和 WiX，生成 Windows x64 安装器。构建不会安装或发布应用。
 
 Android 标准产物：`app-k9mail/build/outputs/kemi/debug/KEMI-Mail-v<版本>-debug.apk`。
-Windows 安装器：`desktop-windows/app/build/compose/binaries/<版本>/main/exe/`。
+Windows 交付安装器：`desktop-windows/app/build/outputs/kemi/windows/<显示版本>/KEMI邮箱-<显示版本>.exe`。
+`:app:kemiWindowsExe` 从原生 `packageExe` 产物复制并按显示版本命名；内部安装器版本不由文件名推断。
+原生安装器仍保留在 `desktop-windows/app/build/compose/binaries/<显示版本>/main/exe/`。
 
 ## Mac 验证
 
