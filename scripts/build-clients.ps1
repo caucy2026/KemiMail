@@ -39,8 +39,17 @@ function Invoke-ClientBuild {
 
     $env:JAVA_HOME = $JdkHome
     Write-Host "Building with JDK: $JdkHome"
-    & (Join-Path $repo 'gradlew.bat') @GradleArguments --console=plain
-    if ($LASTEXITCODE -ne 0) { throw "Gradle failed with exit code $LASTEXITCODE" }
+    # Windows PowerShell can turn native stderr warnings into terminating errors when redirected.
+    # Keep the output visible and use Gradle's exit code to determine build success.
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & (Join-Path $repo 'gradlew.bat') @GradleArguments --console=plain
+        $gradleExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorAction
+    }
+    if ($gradleExitCode -ne 0) { throw "Gradle failed with exit code $gradleExitCode" }
 }
 
 $previousJava = $env:JAVA_HOME
