@@ -35,6 +35,9 @@ Windows 安装器使用独立递增的 `installerVersion`，避免被 Windows In
 安装升级 UUID、逻辑包名、签名配置和数据目录保持不变；以后发布也须同时递增安装器版本。
 新版本仍需使用与目标设备兼容的签名才能覆盖安装，Debug APK 不能覆盖正式包。
 
+安装器版本拆分使用 [Compose 的 EXE 包版本配置](https://kotlinlang.org/docs/multiplatform/compose-native-distribution.html#package-version)，
+升级比较依据 [Windows Installer ProductVersion 规则](https://learn.microsoft.com/en-us/windows/win32/msi/productversion)。
+
 ## 源码迁移与历史边界
 
 2026-10-05 统一源码以 Mac `dev` 的 `95ec523d0e` 为 Android 基准，Windows 实现来自
@@ -132,3 +135,27 @@ Windows EXE: add11e38868dbae1f8b059ee883b2bec1c078f67dcf927c2ec5d6ec33d246d05
 
 本次未执行 `connectedAndroidTest`、设备安装、真实邮箱收发、正式签名或发布。
 打包和合成数据自检不能替代真实账号与设备的功能验收。
+
+## 1.0.0 重编号验收（2026-10-05）
+
+构建源码提交为 `b07828268c2d55ea8af04728ce4c0373adaeab62`。
+Mac 和 545 均通过 Android 13 项、桌面 43 项测试，覆盖显示版本重启但版本码递增的更新响应。
+Mac 的 Android Lint、Detekt、APK 构建和受影响模块的 Kotlin 格式检查通过；
+完整格式检查仍受上文已列出的历史 Markdown 格式问题影响。
+
+545 通过统一入口生成 Android `1.0.0 / 39041` Debug APK 和 Windows `1.0.0 / 10403` EXE，
+并通过本地发布脚本生成 `dist/1.0.0/KEMI邮箱-1.0.0-Setup.exe` 与 `release.json`。
+APK 元数据与签名检查通过；Windows 程序文件版本为 `1.0.0`，安装器文件版本为 `1.4.3`，
+随包版本资源、交付文件与原生安装器哈希一致。
+Windows 打包自检通过，合成界面已核对显示 `KEMI邮箱 1.0.0`。
+
+545 新产物 SHA-256：
+
+```text
+Android APK: d628bc5919098a144125a7fefff588c77a8258c5c237af8cc285682273e36e79
+Windows EXE: 541492e8954639f54e39e590042318e1247f9648178ea00311cb68c6784971b9
+```
+
+本次仅构建与自检，未发布，也未执行旧版实际覆盖安装、Android 设备测试或真实邮箱收发。
+旧版升级兼容已保留版本码、安装器递增规则、升级 UUID、包名、签名配置和数据目录；
+实际覆盖升级仍需用目标设备及兼容签名的确切安装包验收。
