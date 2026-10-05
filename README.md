@@ -4,7 +4,9 @@ KEMI 邮箱在同一个 `dev` 分支维护 Android 和 Windows 客户端。`app-
 `desktop-windows` 是 Windows 桌面邮箱。共同源码远端为私有 Codeup；Windows 可通过
 `scripts/build-clients.ps1` 同时测试和构建 APK 与 EXE。
 
-开发与同步方式见 [Android / Windows 统一开发指南](docs/developer/kemi-unified-development.md)。
+`main` 是受保护的默认发布分支，日常开发留在 `dev`，两端共同维护这两个分支。
+开发、仓库管理、同步和发布规则见 [统一开发指南](docs/developer/kemi-unified-development.md)，
+Agent 执行入口为 [项目技能](.agents/skills/kemi-mail-development/SKILL.md)。
 本项目保留以下上游 Thunderbird for Android 说明与开源归属。
 
 # Thunderbird for Android

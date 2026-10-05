@@ -4,14 +4,23 @@
 
 - The only daily integration branch is `dev`; Mac `/Volumes/Data/KemiMail` and Windows `E:\KemiMail` use the same
   private Codeup `origin`: `git@codeup.aliyun.com:695b265d6ec1ba182dc6719c/kemi-mail.git`.
-- Read `docs/developer/kemi-unified-development.md` before synchronization or platform build changes.
+- The two maintained branches are `dev` and `main`. `main` is the default, protected release branch;
+  only administrators may push/merge, and the repository prohibits force pushes. Promote only a validated
+  `dev` commit to `main` by fast-forward under current release authorization; ordinary synchronization never promotes it.
+- Use the project skill `.agents/skills/kemi-mail-development/SKILL.md` for this project's development,
+  repository management, synchronization, builds, and releases. Its common rule source is
+  `docs/developer/kemi-unified-development.md`; keep both in this repository, not a separate global skill copy.
 - `app-k9mail` remains the Android product. `desktop-windows` is the existing Windows product and a separate Gradle
   build selected with `-p desktop-windows`; preserve this isolation and both products' data/update compatibility.
 - Use JDK 21 for Android and the existing JDK 24 / WiX toolchain for Windows packaging. Windows can build both via
   `scripts/build-clients.ps1`; Mac Android builds and desktop unit tests do not replace Windows native verification.
-- Archived GitLab and GitHub branches are historical references, not integration targets. Never push the old GitLab
+- Old GitLab and GitHub repositories are historical references, not integration targets. Local `archive/*` branches
+  and their remote configurations were removed on 2026-10-05; do not recreate them during ordinary synchronization.
+  Never push the old GitLab
   history, all branches, tags, or a mirror to Codeup or a public remote: the legacy history contains signing material.
 - Follow current user authorization for commits and pushes. Do not automatically delete archive branches or worktrees.
+- Android and Windows KEMI store releases should remain visible and non-mandatory unless the user changes this policy;
+  a publishing skill's default hidden Windows listing does not override this project setting.
 
 This file defines requirements for AI coding agents and automated systems contributing to this repository.
 

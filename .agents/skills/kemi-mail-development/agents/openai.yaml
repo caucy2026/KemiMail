@@ -1,0 +1,4 @@
+interface:
+  display_name: "KEMI 邮箱项目开发"
+  short_description: "管理 KEMI 邮箱的开发与发布分支、双端源码同步和兼容构建"
+  default_prompt: "使用 $kemi-mail-development 按项目规则检查仓库和分支，并完成本次授权的开发、同步或构建。"

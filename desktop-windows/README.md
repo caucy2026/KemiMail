@@ -8,13 +8,13 @@ Windows 内部安装器版本独立为 **1.4.3**，保持比旧版更高；升�
 
 ## Windows 自升级
 
-当前正式版 **1.4.2 / 10402**，KEMI 后台应用 ID **64**，Windows x64，已设置仅自升级不展示、非强制更新。下载大小为 68,502,016 字节，SHA-256 为 `0f692b9053681c51b2a1f33045badf39b6c112bcee8303e6e6e33df83d7db0c1`。安装包源码提交为 `c2e475639c1368827fd7c359f342414f2f68b7a5`。
+2026-10-05 已发布 **1.0.0 / 10403**，内部安装器版本 **1.4.3**，KEMI 后台应用 ID **64**，Windows x64，商城可见、非强制更新。安装包大小为 68,497,920 字节，SHA-256 为 `541492e8954639f54e39e590042318e1247f9648178ea00311cb68c6784971b9`，构建源码提交为 `b07828268c2d55ea8af04728ce4c0373adaeab62`。后续发布前读取实际版本配置并重新核对后台，不将此历史记录视为实时查询结果。
 
 2026-09-08 验收：Mac/Windows 各 42 项测试通过；公开接口旧版本有更新、同版本及更高版本无更新，CDN 完整下载大小/哈希与构建产物一致；Windows 已安装 1.4.0 经真实接口自动升级到 1.4.2，合成 DPAPI 账号/草稿恢复正常、原有用户加密数据哈希不变、下载的 EXE 已清理。此验收不连接真实邮箱，不代表重新验证了真实收发业务。安装器未签名；安装事务故障回滚和启动后异常恢复未做故障注入验收。
 
 1.4.0 起接入 KEMI 公开 Windows 更新接口。状态栏提供“检查更新”，启动后后台检查；下载后校验准确大小及 SHA-256，用户点击“安装并重启”时先保存草稿。网络失败不会影响邮箱功能。逻辑包名为 `com.fsck.k9`，必须传 `os=windows`，与 Android 应用独立发布。
 
-版本以 `desktop-windows/version.properties` 为唯一来源。后台发布选择“仅自升级（不展示）”、非强制更新；Windows x64 安装包由 `desktop-windows/scripts/build-release.ps1` 原生构建，输出独立 `dist/<版本>/` 目录和 `release.json`。禁止复用已发布整数版本覆盖不同文件。
+版本以 `desktop-windows/version.properties` 为唯一来源。后台发布保持商城可见、非强制更新；Windows x64 安装包由 `desktop-windows/scripts/build-release.ps1` 原生构建，输出独立 `dist/<版本>/` 目录和 `release.json`。禁止复用已发布整数版本覆盖不同文件。
 
 jpackage 升级 UUID 固定为 `a61e8dc4-bfa7-3458-89f8-669238465324`，与 JDK 24 对 KEMI/KEMI邮箱生成的原有标识一致。升级器在暂存目录独立运行，等待旧进程退出后调用 EXE/MSI 安装，保留当前安装目录；账号和草稿继续位于 `%LOCALAPPDATA%\KemiMail`。Windows Installer 提供安装事务失败回滚；启动后的业务故障不承诺自动回滚，失败会保留升级结果、日志和安装包供恢复。
 
@@ -89,6 +89,8 @@ JAVA_HOME=/path/to/jdk21 ./gradlew -p desktop-windows :app:test
 
 Mac 源码目录为 `/Volumes/Data/KemiMail`，Windows 工作目录为 `E:\KemiMail`，分支均为 `dev`。
 共同远端为私有 Codeup `origin`。源码通过已审查提交交换，在 Windows 原生测试和构建。
+两端另外保留受保护的 `main` 发布主线，验收后的提交按当次发布授权快进进入 `main`；
+普通同步不会自动把 `dev` 合入 `main`。完整规则和项目技能入口见 [统一开发指南](../docs/developer/kemi-unified-development.md)。
 
 ```shell
 git -c push.followTags=false push origin refs/heads/dev:refs/heads/dev
