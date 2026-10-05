@@ -66,3 +66,50 @@ Windows 可在构建出的应用目录运行 `KEMI邮箱.exe --self-test <全新
 诊断保留原平台入口：Android 使用应用调试日志或授权 ADB；Windows 打包自检使用上述合成数据入口，
 已有自升级现场位于 `%LOCALAPPDATA%\KemiMail\updates\<随机标识>\result.txt`。
 不得在构建日志或同步记录中加入真实邮箱地址、邮件内容、密码、授权码或认证数据库。
+
+## 迁移验收（2026-10-05）
+
+Codeup 仅有 `dev` 开发分支，默认分支同为 `dev`。旧 Android、公开源码和 Windows 分支保留在
+本地 `archive/*`，未上传旧签名归档及旧历史。迁移后的 Android 功能源码与 Mac 基准一致，
+Windows 功能源码与 545 原 `windows` 分支一致。
+
+Mac 执行以下命令通过：
+
+```shell
+./gradlew :app-k9mail:testKemiDebugUnitTest :app-k9mail:lintKemiDebug :app-k9mail:kemiDebugApk detekt
+./gradlew -p desktop-windows :app:test
+```
+
+Android 应用单元测试 13 项、Windows 工程单元测试 42 项全部通过；Android Lint 无错误。
+生成 Android `20.1 / 39040` Debug APK，并通过 APK 签名检查。
+
+545 执行 `scripts/build-clients.ps1` 完成两个客户端的测试与构建；另使用 JDK 24 强制重新生成
+Windows 安装器，确认打包工具和本次产物有效：
+
+```powershell
+.\gradlew.bat -p desktop-windows :app:test :app:createDistributable :app:packageExe --rerun-tasks
+```
+
+Windows 上同样通过 Android 13 项、桌面 42 项单元测试，Android Lint 无错误。
+产物为 Android `20.1 / 39040` Debug APK 和 Windows `1.4.2 / 10402` EXE。
+APK 元数据与签名校验通过。新打包程序的 `--self-test` 通过 Windows DPAPI 账号与草稿往返、
+磁盘密文、MIME、多种中文编码、附件名称解码、图标、Compose 渲染及随包运行时检查。
+自检生成七张合成数据界面图，收件箱图已检查，布局及中文显示正常。
+545 验收日志与自检输出保留在被 Git 忽略的 `build/unified-verification/`。
+
+构建入口已在 Windows PowerShell 验证：原生命令的 stderr 警告保留并允许继续，非零退出码仍终止构建。
+此处理仅限 Gradle 调用期间，其他脚本错误继续使用严格错误处理。
+
+545 产物 SHA-256：
+
+```text
+Android APK: 6cba16c3e48481ad2d97a2b9db434a3566a5d6c389d836d059d1db0a99c49ced
+Windows EXE: add11e38868dbae1f8b059ee883b2bec1c078f67dcf927c2ec5d6ec33d246d05
+```
+
+完整 `spotlessCheck` 仍被迁移前已有的三个 Markdown 格式问题阻止：`docs/developer/README.md`、
+`docs/developer/kemi-build-install-guide.md` 和 `docs/developer/startup-performance-optimization-case-study.md`。
+本次新增或修改文档未出现格式差异；未修改上述无关文档，也未放宽检查。
+
+本次未执行 `connectedAndroidTest`、设备安装、真实邮箱收发、正式签名或发布。
+打包和合成数据自检不能替代真实账号与设备的功能验收。
